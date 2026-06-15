@@ -14,6 +14,9 @@
   product_zoom_enable: section.settings.product_zoom_enable,
   sku_enable: section.settings.sku_enable,
   isModal: isModal,
+  default_quantity: section.settings.default_quantity,
+  default_subscription: section.settings.default_subscription,
+  enable_sticky_add_to_cart: section.settings.enable_sticky_add_to_cart,
   thumbnail_position: section.settings.thumbnail_position,
   thumbnail_height: section.settings.thumbnail_height,
   thumbnail_arrows: section.settings.thumbnail_arrows,
@@ -158,6 +161,31 @@
         }
       ],
       "info": "t:sections.main-product.settings.product_video_style.info"
+    },
+    {
+      "type": "header",
+      "content": "CRO defaults"
+    },
+    {
+      "type": "range",
+      "id": "default_quantity",
+      "label": "Default product quantity",
+      "default": 2,
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "default_subscription",
+      "label": "Pre-select Subscribe & Save when Recharge is available",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_add_to_cart",
+      "label": "Enable mobile sticky Add to Cart",
+      "default": true
     }
   ],
   "blocks": [{

@@ -8350,3 +8350,82 @@ theme.recentlyViewed = {
   });
 
 })();
+
+/* CRO product helpers: Recharge default selection and mobile sticky Add to Cart */
+(function() {
+  function initCroDefaultSubscription(container) {
+    var marker = container.querySelector('[data-cro-default-subscription="true"]');
+    if (!marker || marker.dataset.initialized === 'true') {
+      return;
+    }
+
+    marker.dataset.initialized = 'true';
+
+    var trySelectSubscription = function() {
+      var productSection = marker.closest('[data-section-type="product"]') || container;
+      var subscriptionInput = productSection.querySelector(
+        'input[type="radio"][name*="selling_plan"]:not([value=""]), input[type="radio"][value*="subscription"], input[type="radio"][id*="subscription"], input[type="radio"][data-selling-plan-id]'
+      );
+
+      if (subscriptionInput && !subscriptionInput.checked && !subscriptionInput.disabled) {
+        subscriptionInput.checked = true;
+        subscriptionInput.dispatchEvent(new Event('change', { bubbles: true }));
+        subscriptionInput.dispatchEvent(new Event('click', { bubbles: true }));
+      }
+    };
+
+    trySelectSubscription();
+    window.setTimeout(trySelectSubscription, 500);
+    window.setTimeout(trySelectSubscription, 1500);
+  }
+
+  function initMobileStickyAtc(container) {
+    var bars = container.querySelectorAll('[data-mobile-sticky-atc]');
+
+    bars.forEach(function(bar) {
+      if (bar.dataset.initialized === 'true') {
+        return;
+      }
+
+      var form = document.getElementById(bar.dataset.formId);
+      var submit = bar.querySelector('[data-mobile-sticky-atc-submit]');
+      var buyBox = form ? form.closest('.product-single__meta') : null;
+
+      if (!form || !submit || !buyBox) {
+        return;
+      }
+
+      bar.dataset.initialized = 'true';
+
+      submit.addEventListener('click', function() {
+        var addButton = form.querySelector('[data-add-to-cart]');
+        if (addButton && !addButton.disabled) {
+          addButton.click();
+        }
+      });
+
+      var updateVisibility = function() {
+        if (window.innerWidth > 768) {
+          bar.hidden = true;
+          return;
+        }
+
+        var rect = buyBox.getBoundingClientRect();
+        bar.hidden = rect.bottom > window.innerHeight * 0.75;
+      };
+
+      updateVisibility();
+      window.addEventListener('scroll', theme.utils.throttle(50, updateVisibility));
+      window.addEventListener('resize', theme.utils.debounce(100, updateVisibility));
+    });
+  }
+
+  function initCroProductHelpers(evt) {
+    var container = evt && evt.target ? evt.target : document;
+    initCroDefaultSubscription(container);
+    initMobileStickyAtc(container);
+  }
+
+  document.addEventListener('DOMContentLoaded', initCroProductHelpers);
+  document.addEventListener('shopify:section:load', initCroProductHelpers);
+})();

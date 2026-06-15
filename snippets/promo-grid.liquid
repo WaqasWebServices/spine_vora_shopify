@@ -98,6 +98,20 @@
           {% endif %}
         {% endunless %}
 
+        {% if block.settings.cta_contrast_color != blank and block.settings.cta_contrast_color != 'rgba(0,0,0,0)' %}
+          .flex-grid__item--{{ block.id }} .promo-grid__content .btn {
+            color: {{ block.settings.cta_contrast_color }} !important;
+            border-color: {{ block.settings.cta_contrast_color }} !important;
+          }
+
+          {% if settings.button_style == 'angled' %}
+            .flex-grid__item--{{ block.id }} .promo-grid__content .btn:before,
+            .flex-grid__item--{{ block.id }} .promo-grid__content .btn:after {
+              border-color: {{ block.settings.cta_contrast_color }} !important;
+            }
+          {% endif %}
+        {% endif %}
+
         {%- assign tint_exists = false -%}
         {% if block.settings.color_tint and block.settings.color_tint != 'rgba(0,0,0,0)' %}
           {%- assign tint_exists = true -%}

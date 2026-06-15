@@ -637,6 +637,18 @@
         "default": false
       },
       {
+        "type": "checkbox",
+        "id": "show_product_card_ratings",
+        "label": "Show product card star ratings",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "show_product_card_subscribe_price",
+        "label": "Show Subscribe & Save price on product cards",
+        "default": true
+      },
+      {
         "type": "header",
         "content": "t:settings_schema.product_tiles.settings.header_color_swatches"
       },

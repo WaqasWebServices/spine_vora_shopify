@@ -30,6 +30,9 @@
   endcase
 
   assign product_img_structure = product.featured_media | img_url: '1x1' | replace: '_1x1.', '_{width}x.'
+  assign default_product_quantity = default_quantity | default: 1
+  assign enable_product_sticky_add_to_cart = enable_sticky_add_to_cart | default: false
+  assign enable_default_subscription = default_subscription | default: false
 -%}
 
 {%- liquid
@@ -147,6 +150,12 @@
 
             <div data-product-blocks>
               {%- capture form_id -%}AddToCartForm-{{ section_id }}-{{ product.id }}{%- endcapture -%}
+              {%- assign has_quantity_selector = false -%}
+              {%- for product_block in blocks -%}
+                {%- if product_block.type == 'quantity_selector' -%}
+                  {%- assign has_quantity_selector = true -%}
+                {%- endif -%}
+              {%- endfor -%}
               {%- for block in blocks -%}
                 {%- case block.type -%}
                   {%- when '@app' -%}
@@ -258,7 +267,7 @@
                       <div class="product__quantity">
                         {% assign qty_id = section_id | append: product.id %}
                         <label for="Quantity-{{ qty_id }}">{{ 'products.product.quantity' | t }}</label>
-                        {%- render 'quantity-input', form_id: form_id, id: qty_id, qty: 1, min: 1 -%}
+                        {%- render 'quantity-input', form_id: form_id, id: qty_id, qty: default_product_quantity, min: 1 -%}
                       </div>
                     </div>
                   {%- when 'size_chart' -%}
@@ -337,6 +346,9 @@
                             show_dynamic_checkout: block.settings.show_dynamic_checkout,
                             current_variant: current_variant,
                             block: block,
+                            default_quantity: default_product_quantity,
+                            has_quantity_selector: has_quantity_selector,
+                            default_subscription: enable_default_subscription,
                           -%}
                         </div>
                       {%- endunless -%}
@@ -411,6 +423,18 @@
             </div>
 
             {%- unless product.empty? -%}
+              {%- if enable_product_sticky_add_to_cart and isModal != true -%}
+                <div class="mobile-sticky-atc" data-mobile-sticky-atc data-form-id="{{ form_id }}" hidden>
+                  <div class="mobile-sticky-atc__details">
+                    <div class="mobile-sticky-atc__title">{{ product.title }}</div>
+                    <div class="mobile-sticky-atc__price" data-mobile-sticky-atc-price>{{ current_variant.price | money }}</div>
+                  </div>
+                  <button type="button" class="btn mobile-sticky-atc__button" data-mobile-sticky-atc-submit>
+                    {{ 'products.product.add_to_cart' | t }}
+                  </button>
+                </div>
+              {%- endif -%}
+
               <textarea class="hide" aria-hidden="true" aria-label="Product JSON" data-variant-json>
                 {{ product.variants | json }}
               </textarea>

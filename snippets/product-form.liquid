@@ -1,4 +1,11 @@
 {%- form 'product', product, id: form_id, class: 'product-single__form' -%}
+  {%- if default_subscription -%}
+    <div data-cro-default-subscription="true"></div>
+  {%- endif -%}
+
+  {%- unless has_quantity_selector -%}
+    <input type="hidden" name="quantity" value="{{ default_quantity | default: 1 }}" data-cro-default-quantity>
+  {%- endunless -%}
 
   {%- liquid
     assign gift_card_recipient_feature_active = false
